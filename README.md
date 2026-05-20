@@ -24,14 +24,16 @@
 ## Funcionalidades
 
 - **Crear tests** con preguntas de opción múltiple o verdadero/falso
+- **Editar tests** existentes con actualización correcta en Firebase
 - **Jugar** con timer circular, rachas y multiplicadores de puntaje
 - **Resultados** con estadísticas, puntaje y confetti al obtener ≥80%
 - **Leaderboard** compartido entre amigos
 - **Código de test** — cada test tiene un código único de 6 caracteres para compartir
 - **Tests globales** — visibles para cualquier usuario con el código
 - **Tests privados** — solo visibles para el creador
+- **Carpetas** — organiza tus tests en carpetas personalizadas
 - **Mis respuestas** — historial de todas tus partidas
-- **Importar/Exportar JSON** — compartir tests fuera de la plataforma
+- **Importar/Exportar JSON** — compartir tests fuera de la plataforma (archivo o pegar JSON)
 - **Firebase Firestore** como base de datos principal con **localStorage** como fallback automático
 
 ---
@@ -50,10 +52,13 @@ Para jugar un test de un amigo, ingresa el código en el buscador de la página 
 
 ```
 Firestore/
-├── tests/                  ← Tests globales
+├── tests/                  ← Tests globales y privados
 │   ├── ABC123
 │   └── DEF456
-└── respuestas/             ← Respuestas de todos los usuarios
+├── respuestas/             ← Respuestas de todos los usuarios
+│   ├── ...
+│   └── ...
+└── folders/                ← Carpetas de organización por usuario
     ├── ...
     └── ...
 ```
@@ -194,8 +199,11 @@ service cloud.firestore {
     }
     match /respuestas/{docId} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null
-        && request.auth.token.email == resource.data.playerId;
+      allow write: if request.auth != null;
+    }
+    match /folders/{folderId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == resource.data.createdBy;
     }
   }
 }
@@ -224,7 +232,8 @@ quizz/
     │   ├── config.ts
     │   ├── authService.ts
     │   ├── testsService.ts
-    │   └── answersService.ts
+    │   ├── answersService.ts
+    │   └── folderService.ts
     ├── store/
     │   ├── useAuthStore.ts
     │   └── useQuizStore.ts
@@ -237,7 +246,10 @@ quizz/
     │   │   ├── Button.tsx
     │   │   ├── Card.tsx
     │   │   ├── Badge.tsx
-    │   │   └── Modal.tsx
+    │   │   ├── Modal.tsx
+    │   │   ├── FolderList.tsx
+    │   │   ├── FolderSelect.tsx
+    │   │   └── JsonPasteModal.tsx
     │   ├── layout/
     │   │   ├── Navbar.tsx
     │   │   └── ParticleBackground.tsx
@@ -245,6 +257,7 @@ quizz/
     │   │   ├── TimerRing.tsx
     │   │   ├── QuestionCard.tsx
     │   │   ├── AnswerOption.tsx
+    │   │   ├── AnswerDetail.tsx
     │   │   ├── ProgressBar.tsx
     │   │   └── ScoreDisplay.tsx
     │   └── creator/

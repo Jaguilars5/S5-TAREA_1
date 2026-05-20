@@ -51,6 +51,17 @@ export const saveTestToFirestore = async (test: Test): Promise<string | null> =>
     visibility: test.visibility || 'private',
     code: test.code || '',
   }
+
+  // Si tiene ID existente, actualizar directamente
+  if (test.id) {
+    const existingDoc = await getDoc(doc(db!, COLLECTION, test.id))
+    if (existingDoc.exists()) {
+      await updateDoc(doc(db!, COLLECTION, test.id), { ...data, id: undefined })
+      return test.id
+    }
+  }
+
+  // Buscar por código si no se encontró por ID
   if (data.code) {
     const existing = await getTestByCode(data.code)
     if (existing) {
@@ -58,6 +69,8 @@ export const saveTestToFirestore = async (test: Test): Promise<string | null> =>
       return existing.id
     }
   }
+
+  // Crear nuevo documento
   const { id, ...rest } = data
   const ref = await addDoc(testsRef(), rest)
   return ref.id

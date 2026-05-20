@@ -55,7 +55,10 @@ export const QuestionCard = ({
       <div className="space-y-3">
         {options.map((opt, i) => {
           const isSelected = selectedAnswer === i
-          const isCorrectAnswer = question.correct === i
+          const correctIndex = question.type === 'truefalse'
+            ? (question.correct === true ? 0 : 1)
+            : question.correct
+          const isCorrectAnswer = correctIndex === i
           const showCorrect = showResult && isCorrectAnswer
           const showWrong = showResult && isSelected && !isCorrectAnswer
 

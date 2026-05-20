@@ -130,6 +130,7 @@ export const Creator = () => {
     if (!title.trim() || questions.some((q) => !q.text.trim())) return
     setSaving(true)
 
+    const isEditing = !!editTest?.id
     const testData: Omit<Test, 'id'> = {
       title: title.trim(),
       description: description.trim(),
@@ -137,8 +138,8 @@ export const Creator = () => {
       difficulty,
       timePerQuestion,
       createdBy: user.email,
-      createdAt: new Date().toISOString(),
-      questions: questions.map((q, i) => ({ ...q, id: i + 1 })),
+      createdAt: editTest?.createdAt || new Date().toISOString(),
+      questions: questions.map((q, i) => ({ ...q, id: q.id || i + 1 })),
       visibility,
       code,
       shuffleQuestions,
@@ -149,15 +150,10 @@ export const Creator = () => {
 
     if (hasFirebaseConfig) {
       try {
-        const id = await saveTestToFirestore({ ...testData, id: '' })
+        const id = await saveTestToFirestore({ ...testData, id: editTest?.id || '' })
         if (id) {
-          const existing = getLocalTests().find(t => t.id === id || (code && t.code === code))
-          if (existing) {
-            const updated: Test = { ...existing, ...testData, id: existing.id }
-            saveTestToLocal(updated)
-          } else {
-            saveTestToLocal({ ...testData, id })
-          }
+          const updated: Test = { ...testData, id }
+          saveTestToLocal(updated)
         }
       } catch {
         const localId = editTest?.id || `test_${Date.now()}`
